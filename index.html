@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Affective Computing Comprehensive Exam</title>
+    <style>
+        :root {
+            --bg-color: #eef2f5;
+            --text-color: #2c3e50;
+            --container-bg: #ffffff;
+            --primary-color: #3498db;
+            --primary-hover: #2980b9;
+            --border-color: #bdc3c7;
+            --correct-bg: #d4edda;
+            --correct-text: #155724;
+            --correct-border: #c3e6cb;
+            --incorrect-bg: #f8d7da;
+            --incorrect-text: #721c24;
+            --incorrect-border: #f5c6cb;
+            --unanswered-bg: #fff3cd;
+            --unanswered-text: #856404;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: var(--container-bg);
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border-top: 6px solid var(--primary-color);
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--text-color);
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 15px;
+            margin-bottom: 30px;
+        }
+
+        .question-block {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .question-text {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .options-list {
+            list-style-type: none;
+            padding: 0;
+        }
+
+        .options-list li {
+            margin-bottom: 10px;
+        }
+
+        .options-list label {
+            display: flex;
+            align-items: baseline;
+            cursor: pointer;
+            padding: 8px 12px;
+            border-radius: 4px;
+            transition: background 0.2s;
+        }
+
+        .options-list label:hover {
+            background-color: #e9ecef;
+        }
+
+        input[type="radio"] {
+            margin-right: 10px;
+            transform: translateY(2px);
+        }
+
+        .btn-submit {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #fff;
+            background-color: var(--primary-color);
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-top: 40px;
+        }
+
+        .btn-submit:hover {
+            background-color: var(--primary-hover);
+        }
+
+        /* Results Display Styles */
+        #results-container {
+            display: none;
+        }
+
+        .score-board {
+            text-align: center;
+            padding: 30px;
+            background-color: #f1f8ff;
+            border: 2px solid var(--primary-color);
+            border-radius: 8px;
+            margin-bottom: 40px;
+        }
+
+        .score-board h2 {
+            margin: 0;
+            font-size: 2.5rem;
+            color: var(--primary-color);
+        }
+
+        .result-block {
+            margin-bottom: 25px;
+            padding: 20px;
+            border-radius: 6px;
+            border: 1px solid;
+        }
+
+        .result-correct {
+            background-color: var(--correct-bg);
+            border-color: var(--correct-border);
+            color: var(--correct-text);
+        }
+
+        .result-incorrect {
+            background-color: var(--incorrect-bg);
+            border-color: var(--incorrect-border);
+            color: var(--incorrect-text);
+        }
+
+        .result-unanswered {
+            background-color: var(--unanswered-bg);
+            color: var(--unanswered-text);
+        }
+
+        .feedback {
+            margin-top: 15px;
+            font-weight: bold;
+            padding-top: 10px;
+            border-top: 1px solid rgba(0,0,0,0.1);
+        }
+        
+        .feedback p {
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Assessment: Affective Computing</h1>
+    
+    <div id="quiz-container">
+        <form id="quiz-form">
+            <div id="questions-wrapper"></div>
+            <button type="button" class="btn-submit" onclick="submitQuiz()">Submit Test</button>
+        </form>
+    </div>
+
+    <div id="results-container">
+        <div class="score-board">
+            <p>Your Score</p>
+            <h2 id="final-score">0 / 50</h2>
+            <p id="score-percentage"></p>
+        </div>
+        <h3>Detailed Review:</h3>
+        <div id="review-wrapper"></div>
+        <button type="button" class="btn-submit" onclick="location.reload()">Retake Test</button>
+    </div>
+</div>
+
+<script>
+    const quizData = [
+        // Topic 1
+        { q: "1. According to James (1894), what is the relationship between physical reactions and emotions?", o: { a: "We run because we are afraid.", b: "We are afraid because we run.", c: "Fear is caused by direct sense perceptions without physical reactions.", d: "Bodily responses occur after the cognitive appraisal of fear." }, ans: "b" },
+        { q: "2. Which emotion model utilizes Pleasure, Arousal, and Dominance to computationally distinguish overlapping emotional states like fear and anger?", o: { a: "Circumplex Model", b: "Ekman's Model", c: "VAD/PAD Model", d: "Categorical Model" }, ans: "c" },
+        { q: "3. In brain asymmetry, negative feelings and withdrawal motivation are generally associated with increased right-frontal activity. Which emotion is noted as a specific exception, exhibiting a Left Brain Bias instead?", o: { a: "Disgust", b: "Sadness", c: "Fear", d: "Anger" }, ans: "d" },
+        { q: "4. Physiologically, crying-related sadness is differentiated from non-crying sadness by which of the following?", o: { a: "Increased heart rate and increased skin conductance.", b: "Reduced heart rate and reduced skin conductance.", c: "Decreased respiration and increased heart rate variability (HRV).", d: "Left frontal brain bias." }, ans: "a" },
+        { q: "5. According to Norman's Three Levels of Design, which level is in charge of quick reactions, judgments of stimuli, and our raw emotional reactions?", o: { a: "Reflective", b: "Cognitive", c: "Visceral", d: "Behavioral" }, ans: "c" },
+        // Topic 2
+        { q: "6. Which brain region is primarily associated with assessing stimulus salience and motivational significance?", o: { a: "Prefrontal Cortex", b: "Amygdala", c: "Anterior Cingulate", d: "Parietal Lobe" }, ans: "b" },
+        { q: "7. Which region of the brain is considered the key site for visceral regulations that helps resolve which sensory input is selected for processing?", o: { a: "Anterior Cingulate", b: "Amygdala", c: "Insula", d: "Prefrontal Cortex" }, ans: "a" },
+        { q: "8. Activity in the left hemisphere of the Prefrontal Cortex (PFC) may provide a neurobiological marker for what?", o: { a: "Emotional vulnerability", b: "Resilience", c: "Disgust", d: "General awareness of bodily sensations" }, ans: "b" },
+        { q: "9. In embodied cognition, which experiment effectively demonstrated that the voluntary contraction of facial muscles contributes directly to emotional experience?", o: { a: "The Laughter Yoga study", b: "Holding a pencil in the teeth to mimic a smile", c: "The False Belief Test", d: "The Directed Facial Action Task" }, ans: "b" },
+        { q: "10. The insula plays a critical role in which aspect of emotion processing?", o: { a: "Fear conditioning and sympathetic nervous system correlation", b: "Executive functioning and planning", c: "General awareness of bodily sensations, affective feeling, and consciousness", d: "Voluntary contraction of facial muscles" }, ans: "c" },
+        // Topic 3
+        { q: "11. Which of the following is classified as an 'Active or Expression based' method of emotion elicitation?", o: { a: "Watching a 2-minute film clip", b: "Listening to a classical symphony", c: "The Directed Facial Action Task", d: "Viewing standardized images from IAPS" }, ans: "c" },
+        { q: "12. A recognized disadvantage of using static images for emotion elicitation (Passive Method) is:", o: { a: "They are highly invasive.", b: "They are difficult to access.", c: "The emotional reactions they trigger are short and transient.", d: "They are impossible to standardize across a room of participants." }, ans: "c" },
+        { q: "13. During film clip emotion elicitation, what is generally shown prior to the presentation of each emotional clip for comparison purposes?", o: { a: "A neutral baseline film", b: "A survey questionnaire", c: "A highly arousing auditory tone", d: "A blank, white screen" }, ans: "a" },
+        { q: "14. What does the 'S' stand for in SAM, a common tool used for subjective self-assessment in affect experiments?", o: { a: "Synchronized", b: "Self", c: "Symmetrical", d: "Simulated" }, ans: "b" },
+        { q: "15. When evaluating criteria for Institutional Review Board (IRB) approval, what is a mandatory requirement regarding human subjects?", o: { a: "Guaranteeing absolute zero risk", b: "Ensuring informed consent is sought", c: "Paying the participants above minimum wage", d: "Using only naturalistic displays of emotion" }, ans: "b" },
+        // Topic 4
+        { q: "16. Why does Dynamic Facial Emotion Recognition (FER) generally have a higher recognition rate than static FER?", o: { a: "It requires fewer computational resources.", b: "It uses raw pixel-intensity values exclusively.", c: "It provides additional temporal information capturing expression dynamics.", d: "It relies entirely on facial landmarks rather than texture." }, ans: "c" },
+        { q: "17. In the Facial Action Coding System (FACS), which Action Unit (AU) corresponds to the 'Outer Brow Raiser'?", o: { a: "AU 1", b: "AU 2", c: "AU 4", d: "AU 9" }, ans: "b" },
+        { q: "18. Which facial expression database contains 130,000 stereo video frames at high resolution specifically focused on spontaneous facial action intensity?", o: { a: "Binghamton University 3D Facial Expression", b: "The Extended Cohn-Kanade Dataset (CK+)", c: "Compound Emotion (CE)", d: "Denver Intensity of Spontaneous Facial Action Database (DISFA)" }, ans: "d" },
+        { q: "19. Deep-learning-based FER approaches provide a significant advantage over conventional FER by:", o: { a: "Relying heavily on handcrafted geometric features.", b: "Enabling 'end-to-end' learning directly from input images.", c: "Eliminating the need for large training datasets.", d: "Removing the softmax classification layer." }, ans: "b" },
+        { q: "20. Micro expressions (MEs) differ fundamentally from macro expressions because MEs:", o: { a: "Last between 1/2 a second to 4 seconds.", b: "Match the content and tone of what is being said.", c: "Occur involuntarily and last 1/2 a second or less to display concealed emotions.", d: "Are easily and reliably observed through basic facial landmarks by untrained individuals." }, ans: "c" },
+        // Topic 5
+        { q: "21. The inherent difficulties in deciphering a speaker's emotional state from voice arise from three interacting factors. What are they?", o: { a: "Pitch, tone, and volume", b: "'what is said', 'how it is said', and 'who says it'", c: "Vocabulary, grammar, and syntax", d: "Environment, microphone quality, and sampling rate" }, ans: "b" },
+        { q: "22. Which acoustic feature specifically describes the 'relative energy in different frequency bands' (Timbre)?", o: { a: "Fundamental frequency (fo)", b: "Formant frequencies (F1, F2)", c: "Spectral Energy", d: "Speech rate" }, ans: "c" },
+        { q: "23. In Iterative Feature Normalization (IFN), which subset of data is used to re-estimate the normalization parameters?", o: { a: "The entire expressive speech corpus", b: "The observations that are labeled as neutral", c: "The observations with the highest emotional intensity", d: "Only audio recorded from male speakers" }, ans: "b" },
+        { q: "24. Which emotional speech database contains recordings from 10 actors vocalizing 10 German sentences across various emotions?", o: { a: "AIBO Database", b: "RAVDESS", c: "IITKGP-SESC", d: "Berlin Database of Emotional Speech" }, ans: "d" },
+        { q: "25. According to studies on the vocal expressions of positive emotions, positive voices (like joy) are generally characterized by:", o: { a: "Low pitch and minimal variability in loudness.", b: "High and variable pitch, and high first two formant frequencies.", c: "Slow speech rate and reduced spectral energy.", d: "Decreased heart rate and low HRV." }, ans: "b" },
+        // Topic 6
+        { q: "26. Which lexical resource focuses primarily on the polarity of subjective terms to facilitate Opinion Mining (OM)?", o: { a: "SentiWordNet", b: "NRC Word-Emotion Association Lexicon", c: "ANEW", d: "LIWC" }, ans: "a" },
+        { q: "27. In the Juni & Gross (2008) typography study, how were articles read in Times New Roman rated compared to those in Arial?", o: { a: "Calmer and more relaxed", b: "Funnier and angrier (more satirical)", c: "Sadder and more deceptive", d: "More formal and less emotional" }, ans: "b" },
+        { q: "28. Regarding the 'Relative Subjective Duration' (RSD) of reading, what effect does good quality typography have on a reader?", o: { a: "Participants drastically overestimate the time spent reading.", b: "It triggers higher frustration, increasing perceived duration.", c: "It creates greater engagement, causing participants to underestimate the time spent reading.", d: "It decreases performance in cognitive tasks like the candle task." }, ans: "c" },
+        { q: "29. To overcome the difficulty of detecting implicit emotions in text, Cambria et al. (2009) proposed an approach that involves:", o: { a: "Using solely dimensional models like ANEW.", b: "Building a knowledge base that merges Common Sense and affective knowledge.", c: "Analyzing only the typographical structure of the text.", d: "Relying exclusively on acoustic prosody mapping." }, ans: "b" },
+        { q: "30. The ANEW (Affective Norms for English Words) database annotates words based on what emotional framework?", o: { a: "The six Ekman basic emotions.", b: "The dimensional model containing Valence, Arousal, and Dominance.", c: "Syntactic part-of-speech tags only.", d: "Sarcasm and deception metrics." }, ans: "b" },
+        // Topic 7
+        { q: "31. What does Heart Rate Variability (HRV) specifically measure?", o: { a: "The electrical conductivity of the skin.", b: "The average number of beats per minute over an hour.", c: "The natural variation of inter-beat interval (IBI) values from beat to beat.", d: "The amplitude of the QRS complex in an ECG." }, ans: "c" },
+        { q: "32. A noticeable decrease in Heart Rate Variability (HRV) typically indicates:", o: { a: "A state of profound relaxation.", b: "The body is strongly recovering from prior accumulated stress.", c: "Conditions of acute time pressure, psychological events, or emotional stress.", d: "The onset of deep sleep." }, ans: "c" },
+        { q: "33. Galvanic Skin Response (GSR) primarily measures emotional arousal by tracking:", o: { a: "Brain wave asymmetry in the frontal lobes.", b: "Subtle electrical changes on the skin caused by sweat gland activity.", c: "The velocity of blood flow in capillary tissues.", d: "Minute muscular contractions in the face." }, ans: "b" },
+        { q: "34. In GSR analysis, the rapid component of the signal that temporarily increases in amplitude in response to a specific stimulus is referred to as the:", o: { a: "Skin Conductance Level (SCL)", b: "Heart Rate Variability (HRV)", c: "Frontal Alpha Asymmetry (FAA)", d: "Skin Conductance Response (SCR)" }, ans: "d" },
+        { q: "35. In EEG measurement, Frontal Alpha Asymmetry (FAA) is widely utilized as a proxy to measure:", o: { a: "Heart rate variability.", b: "Feelings of approach or avoidance motivation.", c: "Visual acuity and alertness.", d: "Absolute emotional valence independent of arousal." }, ans: "b" },
+        // Topic 8
+        { q: "36. In multimodal data fusion architectures, what specifically characterizes 'Early Fusion'?", o: { a: "Combining multiple sets of classifier outputs at the end of the processing pipeline.", b: "Concatenating features from multiple cues into one single feature vector before classification.", c: "Abstracting feature and time dependency completely.", d: "Applying a single hypothesis decision across independent agents." }, ans: "b" },
+        { q: "37. According to the AVEC Challenge benchmark data (Wöllmer et al.), which single modality proved to be the most important for accurately assessing 'Arousal'?", o: { a: "Audio features", b: "Video features", c: "Linguistic features", d: "Electroencephalography (EEG)" }, ans: "a" },
+        { q: "38. Conversely, the classification accuracy of 'Valence' within the AVEC challenge benefited most notably from the inclusion of:", o: { a: "Audio features alone", b: "Video information", c: "Skin conductance", d: "Keystroke dynamics" }, ans: "b" },
+        { q: "39. What is identified as a primary challenge when implementing Early Fusion in multimodal affect recognition systems?", o: { a: "It operates exclusively on single hypothesis decisions.", b: "It requires absolutely no synchronization between modalities.", c: "It becomes increasingly difficult as the number of features grows and when features are of a very different nature.", d: "It completely discards temporal data sets." }, ans: "c" },
+        { q: "40. What is the primary function of the 'Sensitive Artificial Listener (SAL)'?", o: { a: "To act purely as an audio-based sentiment analyzer.", b: "To engage the user in a dialog and create an emotional workout by reacting to non-verbal expressions.", c: "To analyze heart rate variability safely during driving.", d: "To conduct unassisted clinical psychotherapy using lexical cues." }, ans: "b" },
+        // Topic 9
+        { q: "41. Which of the following is NOT listed as one of the three major subprocesses of artificial empathy according to Bo Xia et al. (2016)?", o: { a: "Emotional simulation", b: "Perspective taking", c: "Emotion regulation", d: "Sympathetic projection" }, ans: "d" },
+        { q: "42. In the design of empathetic agents, the term 'Anthropomorphism' refers to:", o: { a: "The tendency to attribute human characteristics to non-lifelike artifacts.", b: "The precise mathematical measurement of human bodily proportions.", c: "The fear response induced by highly realistic robots.", d: "A machine's capacity to read minds via EEG." }, ans: "a" },
+        { q: "43. The 'Uncanny Valley' phenomenon visually maps how familiarity changes as human likeness increases. What does it suggest?", o: { a: "Humans universally prefer robots that look identically human without exception.", b: "As robots become highly human-like, they can invoke a sudden feeling of unease or revulsion before reaching perfect likeness.", c: "Empathy is impossible to simulate in non-biological entities.", d: "Text-based chatbots are fundamentally more trusted than humanoid robots." }, ans: "b" },
+        { q: "44. In the computational empathy analysis of motivational interviewing, Xiao et al. (2014) showed that therapist empathy states could be automatically inferred using which type of cues?", o: { a: "Eye-gaze tracking", b: "Keystroke dynamics", c: "Vocal prosodic features such as pitch, energy, jitter, and shimmer.", d: "Electrocardiogram (ECG) readouts." }, ans: "c" },
+        { q: "45. What does 'Theory of Mind' refer to when applied to affective agents?", o: { a: "The ability of a machine to simulate a human brain's neural network perfectly.", b: "The capacity to understand other people by ascribing mental states, beliefs, and intentions to them.", c: "The philosophical belief that machines can never possess consciousness.", d: "The computational measurement of frontal alpha asymmetry over time." }, ans: "b" },
+        // Topic 10
+        { q: "46. According to the levels of adaptation defined for affect-aware systems, what specifically defines 'Level 2 – Single task adaptation'?", o: { a: "The system recognizes the need for adaptation but does not perform it.", b: "A single task is adapted over time to optimize a particular metric, based on predefined behavior or learning.", c: "A complex set of tasks is completely reordered.", d: "Adaptation is communicated between multiple independent agents." }, ans: "b" },
+        { q: "47. To address the scalability issue of complex affective sensors, researchers advocate for a 'Sensorlite' approach. This involves:", o: { a: "Using highly customized, non-portable hardware globally.", b: "Elimating all forms of biological measurement entirely.", c: "Replacing non-scalable sensors with scalable proxies (e.g., using webcams for heart rate and eye-gaze tracking).", d: "Relying exclusively on keystroke dynamics." }, ans: "c" },
+        { q: "48. In the Affective AutoTutor study, how did students' proportional learning gains compare between the affective tutor and the regular tutor across multiple sessions?", o: { a: "Learning gains plateaued with the affective tutor but increased with the regular tutor.", b: "Learning gains increased from session 1 to session 2 with the affective tutor, whereas they plateaued with the regular tutor.", c: "There was no measurable difference in learning gains.", d: "The regular tutor showed drastically superior transfer learning." }, ans: "b" },
+        { q: "49. What is a major vulnerability associated with using purely sensor-based physical approaches (like pressure mice and skin conductance bracelets) in real-world educational settings?", o: { a: "They are too inexpensive to be considered scientifically reliable.", b: "They are viable for short-term lab studies but are unlikely to be scalable and sustainable in the longer term.", c: "They cannot measure any physiological signals accurately outside of a vacuum.", d: "They completely bypass the visceral level of emotional design." }, ans: "b" },
+        { q: "50. In the context of affect-aware gaming (e.g., NeverMind), what does the 'Affective Loop' entail?", o: { a: "The player expresses emotions, the game detects those emotional reactions, and then adapts the game content or NPC expressions accordingly.", b: "The game continuously loops the same emotional stimulus until the player physically quits.", c: "The player's facial expressions are entirely ignored in favor of physiological sensors.", d: "The game difficulty strictly increases on a timer, regardless of the player's stress level." }, ans: "a" }
+    ];
+
+    const wrapper = document.getElementById('questions-wrapper');
+
+    // Render questions dynamically
+    quizData.forEach((item, index) => {
+        const qDiv = document.createElement('div');
+        qDiv.className = 'question-block';
+        qDiv.innerHTML = `
+            <div class="question-text">${item.q}</div>
+            <ul class="options-list">
+                <li><label><input type="radio" name="q${index}" value="a"> A) ${item.o.a}</label></li>
+                <li><label><input type="radio" name="q${index}" value="b"> B) ${item.o.b}</label></li>
+                <li><label><input type="radio" name="q${index}" value="c"> C) ${item.o.c}</label></li>
+                <li><label><input type="radio" name="q${index}" value="d"> D) ${item.o.d}</label></li>
+            </ul>
+        `;
+        wrapper.appendChild(qDiv);
+    });
+
+    function submitQuiz() {
+        let score = 0;
+        const reviewWrapper = document.getElementById('review-wrapper');
+        reviewWrapper.innerHTML = ''; // Clear previous review
+
+        quizData.forEach((item, index) => {
+            const selectedOption = document.querySelector(`input[name="q${index}"]:checked`);
+            const userAnswer = selectedOption ? selectedOption.value : null;
+            let resultClass = '';
+            let feedbackHTML = '';
+
+            if (userAnswer === item.ans) {
+                score++;
+                resultClass = 'result-correct';
+                feedbackHTML = `<p>✅ <strong>Correct!</strong></p>`;
+            } else if (userAnswer) {
+                resultClass = 'result-incorrect';
+                feedbackHTML = `
+                    <p>❌ <strong>Incorrect.</strong> Your answer: ${userAnswer.toUpperCase()}</p>
+                    <p>🎯 <strong>Correct Answer:</strong> ${item.ans.toUpperCase()} - ${item.o[item.ans]}</p>
+                `;
+            } else {
+                resultClass = 'result-unanswered';
+                feedbackHTML = `
+                    <p>⚠️ <strong>Not Answered.</strong></p>
+                    <p>🎯 <strong>Correct Answer:</strong> ${item.ans.toUpperCase()} - ${item.o[item.ans]}</p>
+                `;
+            }
+
+            const rDiv = document.createElement('div');
+            rDiv.className = `result-block ${resultClass}`;
+            rDiv.innerHTML = `
+                <div class="question-text">${item.q}</div>
+                <div class="feedback">${feedbackHTML}</div>
+            `;
+            reviewWrapper.appendChild(rDiv);
+        });
+
+        // Calculate and display score
+        const percentage = ((score / quizData.length) * 100).toFixed(0);
+        document.getElementById('final-score').innerText = `${score} / 50`;
+        document.getElementById('score-percentage').innerText = `You scored ${percentage}%`;
+
+        // Switch views
+        document.getElementById('quiz-container').style.display = 'none';
+        document.getElementById('results-container').style.display = 'block';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+</script>
+
+</body>
+</html>
